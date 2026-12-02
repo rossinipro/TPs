@@ -21,11 +21,12 @@ import animator
 import importlib
 importlib.reload(animator)
 
-DEFAULT_PRESETS = [1, 5]
-BOWLING = [7, 8]
-BASKETBALL = [1, 5]
-SOCCER = [3, 1]
-PINGPONG = [1, 6]
+PRESETS = {
+    "Bowling": [7, 8],
+    "Basketball": [1, 5],
+    "Soccer": [3, 1],
+    "Ping Pong": [1, 6]
+}
 
 NODE = "presets_node"
 ATTR = "presets"
@@ -45,13 +46,14 @@ class BounceBallAnimation(QWidget):
         self.setMinimumWidth(300)
         self.presets = self.read_presets()
         self.create_ui()
+        self.apply_stylesheet()
 
     def read_presets(self): #read presets before build ui
         if cmds.objExists(NODE):
             presets_string = cmds.getAttr(f"{NODE}.{ATTR}")
             presets_array = json.loads(presets_string)
             return presets_array
-        return DEFAULT_PRESETS
+        return PRESETS
     
     def create_ui(self):
 
@@ -121,17 +123,78 @@ class BounceBallAnimation(QWidget):
         return self.spinbox, self.slider
 
     def refresh_presets(self, presets_layout): #build based on presets read from node
-        for value in self.presets:
-            button = QPushButton(f"{value:g}")
-            button.clicked.connect(lambda checked=False, v=value: self.on_preset_clicked(v))
+        for name, values in PRESETS.items():
+            button = QPushButton(name)
+            button.clicked.connect(lambda checked=False, v=values: self.on_preset_clicked(v))
             presets_layout.addWidget(button)
 
-    def on_preset_clicked(self, value):
-        self.initial_height_spinbox.setValue(value)
-        self.ball_weight_spinbox.setValue(value)
-        self.initial_speed_spinbox.setValue(value)
+    def on_preset_clicked(self, values):
+        self.ball_weight_spinbox.setValue(values[0])
+        self.initial_speed_spinbox.setValue(values[1])
         self.do_animation()
 
     
     def do_animation(self):
         animator.ball_animation(self)
+
+    def apply_stylesheet(self):
+        self.setStyleSheet("""
+            QWidget {
+                background-color: #292929;
+                color: #eeeeee;
+                font-size: 12px;
+            }
+
+            QGroupBox {
+                border: 1px solid #505050;
+                border-radius: 6px;
+                margin-top: 12px;
+                padding: 12px;
+                font-weight: bold;
+            }
+
+            QGroupBox::title {
+                subcontrol-origin: margin;
+                left: 10px;
+                padding: 0 5px;
+            }
+
+            QPushButton {
+                background-color: #454545;
+                border: 1px solid #606060;
+                border-radius: 4px;
+                padding: 7px;
+            }
+
+            QPushButton:hover {
+                background-color: #606060;
+            }
+
+            QPushButton:pressed {
+                background-color: #777777;
+            }
+
+            QSpinBox {
+                background-color: #383838;
+                border: 1px solid #555555;
+                border-radius: 3px;
+                padding: 4px;
+            }
+
+            QSlider::groove:horizontal {
+                background-color: #505050;
+                height: 5px;
+                border-radius: 2px;
+            }
+
+            QSlider::handle:horizontal {
+                background-color: #65a9e8;
+                width: 13px;
+                margin: -5px 0;
+                border-radius: 6px;
+            }
+
+            QCheckBox {
+                spacing: 8px;
+            }
+        """)
