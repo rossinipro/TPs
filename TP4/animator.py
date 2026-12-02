@@ -1,14 +1,12 @@
 from PySide6.QtWidgets import QMessageBox
 import maya.cmds as cmds
-import math
 
 import importlib
 import UI
 importlib.reload(UI)
 
 # set total animation time when ball stops
-end_frame = 60
-
+END_FRAME = 60  
 
 def ball_animation(UI):
 
@@ -60,6 +58,7 @@ def create_bounce(ball, initial_height, ball_weight, initial_speed, use_squash, 
     squash_amount = 0.05  - ((ball_weight - 1)-(initial_height - 1)) * 0.05
     translate_x = 0
 
+
     # initial height keyframe
     if use_translate:
         key_movement(ball, frame, translate_x, "linear")
@@ -91,7 +90,7 @@ def create_bounce(ball, initial_height, ball_weight, initial_speed, use_squash, 
         key_impact(ball, frame, squash_amount, use_squash, steps_to_peak)
 
 
-    stop_frame = max(frame + 2, end_frame)
+    stop_frame = max(frame + 2, END_FRAME)
     
     translate_x = translate_x + 20
     if use_translate:
@@ -100,17 +99,39 @@ def create_bounce(ball, initial_height, ball_weight, initial_speed, use_squash, 
 
 
 def key_scale(ball, frame, scale_y):
-    cmds.setKeyframe(ball, attribute="scaleY", time=frame, value=scale_y,
-                     inTangentType="flat", outTangentType="flat")
+    cmds.setKeyframe(ball,
+                     attribute="scaleY",
+                     t=frame,
+                     v=scale_y,
+                     itt="flat",
+                     ott="flat"
+                     )
  
 def key_movement(ball, frame, translate_x,type):
-    cmds.setKeyframe(ball, attribute="translateX", time=frame, value=translate_x,
-                    inTangentType=type, outTangentType=type)
+    cmds.setKeyframe(ball,
+                    attribute="translateX",
+                    t=frame,
+                    v=translate_x,
+                    itt=type,
+                    ott=type
+                    )
 
 def key_y(ball, frame_value, height_value, intangent):
-    cmds.setKeyframe(ball, attribute="translateY", time=frame_value, value=height_value,
-                     inTangentType=intangent, outTangentType=intangent)
 
+    cmds.keyTangent(ball, 
+                    edit=True,
+                    attribute="translateY",
+                    weightedTangents=True,
+                    outWeight=15
+                    )
+    cmds.setKeyframe(ball,
+                     attribute="translateY",
+                     t=frame_value,
+                     v=height_value,
+                     itt=intangent,
+                     ott=intangent
+                     )
+    
 
 
 
@@ -123,18 +144,17 @@ def key_impact(ball, frame, squash_amount, use_squash, peak):
     key_y(ball, frame, 0, "linear")
  
     if use_squash:
-        #if squash_amount > .1:
-
+        # if squash_amount > .1:
         offset = min(4, peak // 2) # // is used to floor the result. in this case, if peak / 2 returns a decimal, it will be rounded to the next case
 
-        #if offset > .1:
+        # if offset > .1:
         key_scale(ball, frame - offset, 1.0) # keep no bounce until it takes velocity
 
         key_scale(ball, frame - 1, 1 + max(squash_amount/2, 0 )) # stretch before
         key_scale(ball, frame, min(1 - squash_amount, 1))  # squash
 
         key_scale(ball, frame + 1,1 + max(squash_amount/2, 0 )) # stretch after
-        if offset > 1 and frame + offset <= end_frame:
+        if offset > 1 and frame + offset <= END_FRAME:
             key_scale(ball, frame + offset, 1.0) # returns to no bounce
 
 
