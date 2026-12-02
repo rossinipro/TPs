@@ -105,3 +105,4 @@ class RandomAnimatorTool(QWidget):
 
         def button_clicked(self):
                 animator.random_animation(self)
+# correction

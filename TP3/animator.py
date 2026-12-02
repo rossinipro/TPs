@@ -70,3 +70,4 @@ def random_animation(ui):
 
     finally: #try:finally: is used to ensure that the code inside the finally block is executed regardless of try block worked or not
         cmds.undoInfo(closeChunk=True) #close chunk for ctrl+z implementation
+# correction
