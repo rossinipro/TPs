@@ -6,13 +6,10 @@ import importlib
 import UI
 importlib.reload(UI)
 
-
 def main():
     
     global widget
     widget = UI.BounceBallAnimation()
     widget.show()
- 
- 
  
 main()

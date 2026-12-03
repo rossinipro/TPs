@@ -60,7 +60,7 @@ class BounceBallAnimation(QWidget):
         # -- Create Widgets --
         self.initial_height_spinbox, self.initial_height_slider = self.create_param(1, 10, 10)
         self.ball_weight_spinbox, self.ball_weight_slider = self.create_param(1, 10, 1)
-        self.initial_speed_spinbox, self.initial_speed_slider = self.create_param(1, 10, 1)
+        self.initial_speed_spinbox, self.initial_speed_slider = self.create_param(1, 10, 5)
 
         self.horizontal_movement_checkbox = QCheckBox("Add horizontal movement")
         self.horizontal_movement_checkbox.setChecked(False)
@@ -132,10 +132,15 @@ class BounceBallAnimation(QWidget):
         self.ball_weight_spinbox.setValue(values[0])
         self.initial_speed_spinbox.setValue(values[1])
         self.do_animation()
-
     
     def do_animation(self):
         animator.ball_animation(self)
+
+    def on_value_typed(self, value):
+        if value > self.scale_max:
+            self.scale_max = value
+        if value < self.scale_min:
+            self.scale_min = value
 
     def apply_stylesheet(self):
         self.setStyleSheet("""
@@ -198,3 +203,11 @@ class BounceBallAnimation(QWidget):
                 spacing: 8px;
             }
         """)
+
+    def showEvent(self, event): # open chunk for ctrl+z when window opens
+        super().showEvent(event)
+        cmds.undoInfo(openChunk=True, chunkName="UndoWholeSession")
+
+    def closeEvent(self, event): # close chunk for ctrl+z when window closes
+        cmds.undoInfo(closeChunk=True, chunkName="UndoWholeSession")
+        super().closeEvent(event)
